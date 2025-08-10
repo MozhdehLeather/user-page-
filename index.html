@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ffffff;
+            --primary-light: #f8f9fa;
+            --primary-dark: #f1f3f5;
+            --secondary: #000000;
+            --light: #f8fafc;
+            --light-gray: #e9ecef;
+            --medium-gray: #adb5bd;
+            --dark: #212529;
+            --success: #2b8a3e;
+            --warning: #e67700;
+            --danger: #c92a2a;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --card-shadow-hover: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary);
+            color: var(--secondary);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            color: var(--secondary);
+            font-size: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .search-bar {
+            max-width: 400px;
+            position: relative;
+            margin-left: auto;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.5rem 1rem 0.5rem 2.25rem;
+            border: 1px solid var(--light-gray);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            background-color: var(--primary);
+            transition: all 0.2s ease;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 1px var(--secondary);
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--medium-gray);
+            font-size: 0.875rem;
+        }
+
+        .action-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn:hover {
+            background-color: #333333;
+        }
+
+        .notifications-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .notification-card {
+            background-color: var(--primary);
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+            border: 1px solid var(--light-gray);
+        }
+
+        .notification-card:hover {
+            box-shadow: var(--card-shadow-hover);
+        }
+
+        .notification-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .notification-icon {
+            color: var(--secondary);
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .notification-content {
+            flex-grow: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-message {
+            color: var(--dark);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            white-space: pre-line;
+        }
+
+        .notification-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--medium-gray);
+        }
+
+        .notification-time {
+            font-weight: 500;
+        }
+
+        .notification-status {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        .status-read {
+            background-color: rgba(43, 138, 62, 0.1);
+            color: var(--success);
+        }
+
+        .status-unread {
+            background-color: rgba(201, 42, 42, 0.1);
+            color: var(--danger);
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--medium-gray);
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            color: var(--light-gray);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .loading {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading-spinner {
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-top: 3px solid var(--secondary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .search-bar {
+                max-width: 100%;
+                width: 100%;
+                margin-left: 0;
+                margin-top: 1rem;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-bell logo-icon"></i>
+                <h1>Notifications</h1>
+            </div>
+            
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="Search notifications...">
+            </div>
+            
+            <button class="action-btn" id="refresh-btn">
+                <i class="fas fa-sync-alt"></i>
+                <span class="desktop-text">Refresh</span>
+            </button>
+        </header>
+        
+        <div class="notifications-container" id="notifications-container">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <p>Loading notifications...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'https://notif-rd44.onrender.com/api';
+        const ADMIN_KEY = 'temple@123';
+        let allNotifications = [];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchNotifications();
+            
+            document.getElementById('refresh-btn').addEventListener('click', function() {
+                fetchNotifications();
+            });
+            
+            // Search functionality
+            document.getElementById('search-input').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                if (searchTerm.length > 0) {
+                    const filtered = allNotifications.filter(notification => {
+                        const title = notification.title ? notification.title.toLowerCase() : '';
+                        const message = notification.message ? notification.message.toLowerCase() : '';
+                        return title.includes(searchTerm) || message.includes(searchTerm);
+                    });
+                    renderNotifications(filtered);
+                } else {
+                    renderNotifications(allNotifications);
+                }
+            });
+        });
+        
+        function fetchNotifications() {
+            const container = document.getElementById('notifications-container');
+            container.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading notifications...</p>
+                </div>
+            `;
+            
+            fetch(`${API_BASE_URL}/notifications`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': ADMIN_KEY
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success && data.data && data.data.length > 0) {
+                    allNotifications = data.data.map(notification => {
+                        // Add priority if not present
+                        if (!notification.priority) {
+                            const rand = Math.random();
+                            notification.priority = rand > 0.7 ? 'high' : rand > 0.4 ? 'medium' : 'low';
+                        }
+                        return notification;
+                    });
+                    renderNotifications(allNotifications);
+                } else {
+                    showEmptyState();
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching notifications:', error);
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error Loading Notifications</h3>
+                        <p>Please try again later</p>
+                        <button class="action-btn" onclick="fetchNotifications()" style="margin-top: 1rem;">
+                            <i class="fas fa-sync-alt"></i> Retry
+                        </button>
+                    </div>
+                `;
+            });
+        }
+        
+        function renderNotifications(notifications) {
+            const container = document.getElementById('notifications-container');
+            container.innerHTML = '';
+            
+            if (notifications.length === 0) {
+                showEmptyState();
+                return;
+            }
+            
+            notifications.forEach(notification => {
+                const card = document.createElement('div');
+                card.className = 'notification-card';
+                
+                // Format date
+                const createdAt = notification.createdAt ? new Date(notification.createdAt) : new Date();
+                const formattedDate = formatDate(createdAt);
+                
+                // Set status
+                const isRead = notification.take1tw;
+                const statusClass = isRead ? 'status-read' : 'status-unread';
+                const statusText = isRead ? 'Read' : 'Unread';
+                
+                // Set icon based on priority
+                let icon = 'fa-bell';
+                switch(notification.priority) {
+                    case 'high': icon = 'fa-exclamation-circle'; break;
+                    case 'medium': icon = 'fa-exclamation-triangle'; break;
+                    case 'low': icon = 'fa-info-circle'; break;
+                }
+                
+                // Format message
+                let message = notification.message || 'No message content';
+                if (typeof message === 'string') {
+                    message = message.replace(/lviv/g, '<br><br>');
+                }
+                
+                card.innerHTML = `
+                    <div class="notification-header">
+                        <i class="fas ${icon} notification-icon"></i>
+                        <div class="notification-content">
+                            <div class="notification-title">${notification.title || 'No Title'}</div>
+                            <div class="notification-message">${message}</div>
+                        </div>
+                    </div>
+                    <div class="notification-meta">
+                        <div class="notification-time">${formattedDate}</div>
+                        <div class="notification-status ${statusClass}">${statusText}</div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+        
+        function formatDate(date) {
+            const now = new Date();
+            const diffInSeconds = Math.floor((now - date) / 1000);
+            
+            if (diffInSeconds < 60) return 'Just now';
+            if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
+            if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
+            if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`;
+            
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+            });
+        }
+        
+        function showEmptyState() {
+            const container = document.getElementById('notifications-container');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="far fa-bell-slash"></i>
+                    <h3>No Notifications</h3>
+                    <p>There are no notifications to display</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
